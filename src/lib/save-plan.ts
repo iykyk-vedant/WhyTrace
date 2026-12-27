@@ -84,7 +84,7 @@ export function splitIntoParts(text: string, count: Counter, max = PART_TOKENS):
 
 export const partHeader = (n: number) => `Part ${n} of my notes:`;
 export const PART_REPLY = "Noted.";
-export const CLOSING = "That is all of my notes for now. Thank you for keeping them.";
+export const CLOSING = "That is all of my notes for now. Please acknowledge in one short sentence; do not summarize or repeat the documents.";
 
 export type SavePlan = {
   messages: Message[];

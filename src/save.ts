@@ -79,10 +79,14 @@ if (!(await confirm("Send this save to 0GM-2.0?"))) {
 
 const config = loadConfig();
 // No retries: a retried save would be written and paid for twice.
-const client = createClient(config, { timeoutMs: 10 * 60 * 1000, maxRetries: 0 });
+const client = createClient(config, { timeoutMs: 15 * 60 * 1000, maxRetries: 0 });
 const t0 = Date.now();
 console.log("Sending. Wait for the reply, this can take a while...");
-const res = await client.chat.completions.create({ model: MODEL, messages: plan.messages });
+const res = await client.chat.completions.create({ model: MODEL, messages: plan.messages, max_tokens: 500 }).catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : String(error));
+  console.error("Save not confirmed. Check your 0G account usage and memory before retrying; the server may have processed the request.");
+  process.exit(1);
+});
 const seconds = (Date.now() - t0) / 1000;
 
 console.log(`\nSaved in ${seconds.toFixed(1)}s.`);

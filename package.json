@@ -19,7 +19,8 @@
   },
   "dependencies": {
     "js-tiktoken": "^1.0.21",
-    "openai": "^7.74.0"
+    "openai": "^7.74.0",
+    "undici": "7.30.5"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import OpenAI from "openai";
+import { Agent, fetch as undiciFetch } from "undici";
 
 export const BASE_URL = "https://router-api.0g.ai/v1";
 export const MODEL = "0gm-2.0";
@@ -44,12 +45,20 @@ export function createClient(config: AgentConfig, opts: ClientOptions = {}): Ope
     console.error("ZG_API_KEY is missing. Copy .env.example to .env and paste your key from pc.0g.ai.");
     process.exit(1);
   }
+  const timeout = opts.timeoutMs ?? 5 * 60 * 1000;
   return new OpenAI({
     apiKey,
     baseURL: BASE_URL,
     defaultHeaders: { [SOURCE_HEADER]: config.sourceId },
-    timeout: opts.timeoutMs ?? 5 * 60 * 1000,
+    timeout,
     maxRetries: opts.maxRetries ?? 2,
-    ...(opts.fetch ? { fetch: opts.fetch } : {}),
+    // Node's built-in fetch can time out after five minutes even when the SDK waits longer.
+    ...(opts.fetch
+      ? { fetch: opts.fetch }
+      : {
+          // The SDK sends URL strings; Undici has its own structurally different DOM types.
+          fetch: undiciFetch as unknown as typeof fetch,
+          fetchOptions: { dispatcher: new Agent({ headersTimeout: timeout, bodyTimeout: timeout }) },
+        }),
   });
 }
