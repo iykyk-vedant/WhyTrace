@@ -84,7 +84,7 @@ describe("buildSaveMessages", () => {
     const doc = Array.from({ length: 40 }, (_, i) => `Note ${i}: ${"I like snow and code. ".repeat(40)}`).join("\n\n");
     const plan = buildSaveMessages(log, [doc, "A second short file."], countTokens);
     assert.equal(plan.logTurns, 2);
-    assert.equal(plan.messages[0].content, "My Christmas wish is a calm week to build.");
+    assert.equal(plan.messages[0].content, "[2026-12-24T10:00:00.000Z]\nMy Christmas wish is a calm week to build.");
     assert.equal(plan.messages[1].role, "assistant");
 
     const partMsgs = plan.messages.filter((m) => m.role === "user" && m.content.startsWith("Part "));
@@ -97,6 +97,11 @@ describe("buildSaveMessages", () => {
       assert.equal(plan.messages[i + 1].content, PART_REPLY);
     }
     assert.deepEqual(plan.messages.at(-1), { role: "user", content: CLOSING });
+  });
+
+  it("keeps an undated log entry unaltered rather than inventing a date", () => {
+    const plan = buildSaveMessages([{role: "user", content: "Undated note", timestamp: ""}], [], countTokens);
+    assert.equal(plan.messages[0].content, "Undated note");
   });
 
   it("counts every message in the total", () => {

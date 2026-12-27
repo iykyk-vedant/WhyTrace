@@ -95,7 +95,12 @@ export type SavePlan = {
 
 /** One multi-turn call: the chat log first, then every document as numbered parts. */
 export function buildSaveMessages(log: LogEntry[], documents: string[], count: Counter, max = PART_TOKENS): SavePlan {
-  const messages: Message[] = log.map((e) => ({ role: e.role, content: e.content }));
+  const messages: Message[] = log.map((e) => ({
+    role: e.role,
+    content: typeof e.timestamp === "string" && Number.isFinite(Date.parse(e.timestamp))
+      ? `[${e.timestamp}]\n${e.content}`
+      : e.content,
+  }));
   let parts = 0;
   for (const doc of documents) {
     for (const chunk of splitIntoParts(doc, count, max)) {

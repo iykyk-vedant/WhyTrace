@@ -5,6 +5,7 @@ import { stdin, stdout } from "node:process";
 import type OpenAI from "openai";
 import { MODEL, createClient, loadConfig, systemMessage } from "./lib/client.js";
 import { LOG_PATH, logTurn } from "./lib/log.js";
+import { chatCommand } from "./lib/chat-command.js";
 
 const config = loadConfig();
 const client = createClient(config);
@@ -12,7 +13,7 @@ const client = createClient(config);
 const messages: OpenAI.ChatCompletionMessageParam[] = [{ role: "system", content: systemMessage(config) }];
 
 console.log(`You are talking to ${config.name} on ${MODEL}. Rename it in agent.config.json.`);
-console.log(`Every turn is saved to ${LOG_PATH}. Type /exit to stop.\n`);
+console.log(`Every turn is saved to ${LOG_PATH}. Type /help for local commands, /exit to stop.\n`);
 
 const rl = createInterface({ input: stdin, output: stdout });
 rl.on("SIGINT", () => {
@@ -29,6 +30,12 @@ while (true) {
   }
   if (!text) continue;
   if (text === "/exit" || text === "/quit") break;
+
+  const local = chatCommand(text, messages.length - 1);
+  if (local !== undefined) {
+    console.log(local);
+    continue;
+  }
 
   messages.push({ role: "user", content: text });
   logTurn("user", text);
